@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earthquake Magnitude Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+<div class="card bg-white p-8 rounded-2xl w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
+    
+    <!-- Prediction Form Section -->
+    <div>
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Predict Earthquake Magnitude</h1>
+        <p class="text-center text-gray-500 mb-8">Enter the values below to get a magnitude prediction from your model.</p>
+        
+        <div id="prediction-form" class="space-y-6">
+            <div>
+                <label for="latitude" class="block text-sm font-medium text-gray-700 mb-1">Latitude (deg)</label>
+                <input type="number" id="latitude" placeholder="e.g., 35.7" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200">
+                <p class="text-xs text-gray-500 mt-1">Range: 32.49 to 40.52</p>
+            </div>
+            <div>
+                <label for="longitude" class="block text-sm font-medium text-gray-700 mb-1">Longitude (deg)</label>
+                <input type="number" id="longitude" placeholder="e.g., -120.3" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200">
+                <p class="text-xs text-gray-500 mt-1">Range: -124.97 to -114.77</p>
+            </div>
+            <div>
+                <label for="depth" class="block text-sm font-medium text-gray-700 mb-1">Depth (km)</label>
+                <input type="number" id="depth" placeholder="e.g., 10.5" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200">
+                <p class="text-xs text-gray-500 mt-1">Range: 0.0 to 66.19</p>
+            </div>
+            <div>
+                <label for="stations" class="block text-sm font-medium text-gray-700 mb-1">Number of Stations</label>
+                <input type="number" id="stations" placeholder="e.g., 25" step="any" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200">
+                <p class="text-xs text-gray-500 mt-1">Range: 7.0 to 308.0</p>
+            </div>
+            
+            <button id="predictBtn" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Predict Magnitude
+            </button>
+        </div>
+
+        <div id="result-container" class="mt-8 hidden">
+            <h3 class="text-lg font-semibold text-center text-gray-800 mb-2">Predicted Magnitude</h3>
+            <p id="prediction-result" class="text-5xl font-bold text-center text-blue-600">--</p>
+            <p class="text-xs text-gray-500 mt-1 text-center">Magnitude range is from 2.9 to 7.0</p>
+        </div>
+    </div>
+    
+    <!-- Graphs Section -->
+    <div class="flex flex-col items-center justify-center">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Actual vs. Predicted Plot</h2>
+        <div class="w-full h-80">
+            <canvas id="performanceChart"></canvas>
+        </div>
+        <p class="text-sm text-gray-500 mt-4 text-center">This plot shows a sample of your model's predictions on test data against the actual values.</p>
+    </div>
+
+</div>
+
+<script>
+    const predictBtn = document.getElementById('predictBtn');
+    const resultContainer = document.getElementById('result-container');
+    const predictionResult = document.getElementById('prediction-result');
+    const chartCanvas = document.getElementById('performanceChart').getContext('2d');
+    
+    // Function to create and update the chart
+    let myChart;
+    async function createChart() {
+        try {
+            const response = await fetch('http://127.0.0.1:5000/data');
+            const data = await response.json();
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+            
+            // Determine min/max for chart scales from fetched data
+            const allValues = [...data.actual, ...data.predicted];
+            const minVal = Math.floor(Math.min(...allValues) - 1);
+            const maxVal = Math.ceil(Math.max(...allValues) + 1);
+
+            myChart = new Chart(chartCanvas, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Actual vs. Predicted',
+                        data: data.actual.map((val, i) => ({
+                            x: val,
+                            y: data.predicted[i]
+                        })),
+                        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }, {
+                        label: 'Ideal Line',
+                        data: [{ x: minVal, y: minVal }, { x: maxVal, y: maxVal }],
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderDash: [5, 5],
+                        fill: false,
+                        pointRadius: 0,
+                        pointHoverRadius: 0,
+                        showLine: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'Actual Magnitude'
+                            },
+                            min: minVal,
+                            max: maxVal
+                        },
+                        y: {
+                            type: 'linear',
+                            title: {
+                                display: true,
+                                text: 'Predicted Magnitude'
+                            },
+                            min: minVal,
+                            max: maxVal
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Actual: ${context.parsed.x.toFixed(2)}, Predicted: ${context.parsed.y.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error fetching plot data:', error);
+            // Fallback for when the backend is not running or returns an error
+            chartCanvas.font = "16px Inter";
+            chartCanvas.fillStyle = "#ef4444";
+            chartCanvas.textAlign = "center";
+            chartCanvas.fillText("Could not load plot data. Ensure the backend is running.", chartCanvas.canvas.width / 2, chartCanvas.canvas.height / 2);
+        }
+    }
+
+    // Call createChart on page load to display the initial plot
+    window.onload = createChart;
+
+    predictBtn.addEventListener('click', async () => {
+        predictionResult.textContent = 'Predicting...';
+        predictionResult.classList.remove('text-red-500', 'text-blue-600');
+        predictionResult.classList.add('text-gray-500');
+
+        const inputData = {
+            latitude: parseFloat(document.getElementById('latitude').value),
+            longitude: parseFloat(document.getElementById('longitude').value),
+            depth: parseFloat(document.getElementById('depth').value),
+            stations: parseFloat(document.getElementById('stations').value)
+        };
+
+        if (Object.values(inputData).some(isNaN)) {
+            predictionResult.textContent = 'Please enter valid numbers.';
+            predictionResult.classList.remove('text-gray-500');
+            predictionResult.classList.add('text-red-500');
+            resultContainer.classList.remove('hidden');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(inputData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                predictionResult.textContent = result.prediction.toFixed(2);
+                predictionResult.classList.remove('text-gray-500', 'text-red-500');
+                predictionResult.classList.add('text-blue-600');
+            } else {
+                predictionResult.textContent = `Error: ${result.error}`;
+                predictionResult.classList.remove('text-gray-500', 'text-blue-600');
+                predictionResult.classList.add('text-red-500');
+            }
+            resultContainer.classList.remove('hidden');
+        } catch (error) {
+            predictionResult.textContent = 'Failed to connect to the server.';
+            predictionResult.classList.remove('text-gray-500', 'text-blue-600');
+            predictionResult.classList.add('text-red-500');
+            resultContainer.classList.remove('hidden');
+        }
+    });
+</script>
+
+</body>
+</html>
