@@ -168,7 +168,7 @@ The general prediction workflow is:
 
 ## 👨‍💻 Author
 
-**Nitin Khulbe**
+**Nitin Khulbe** Btech CSE Guru Gobind Singh Indraprastha University
 
 GitHub: [@Khulbe-Nitin](https://github.com/Khulbe-Nitin)
 
