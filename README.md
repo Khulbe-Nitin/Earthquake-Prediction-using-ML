@@ -43,7 +43,7 @@ The prediction interface uses the following seismic parameters:
 | Pandas | Data manipulation |
 | NumPy | Numerical computations |
 | Scikit-learn | Machine learning |
-| TensorFlow / Keras | Deep learning and LSTM model |
+| Pytorch TensorFlow / Keras | Deep learning and LSTM model |
 | Matplotlib | Data visualisation |
 | Seaborn | Statistical visualisation |
 | Streamlit | Interactive web interface |
