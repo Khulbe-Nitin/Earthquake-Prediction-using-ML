@@ -1,6 +1,6 @@
 # 🌍 Earthquake Prediction Using Machine Learning
 
-An academic Machine Learning project that explores earthquake magnitude prediction using historical seismic data and predictive modelling techniques.
+A Machine Learning project that explores earthquake magnitude prediction using historical seismic data and predictive modelling techniques.
 
 The project combines data preprocessing, machine learning, deep learning experimentation, and web-based interfaces to demonstrate how historical earthquake records can be used to estimate earthquake magnitude.
 
