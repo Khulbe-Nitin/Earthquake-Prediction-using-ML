@@ -2,7 +2,7 @@
 
 A Machine Learning project that explores earthquake magnitude prediction using historical seismic data and predictive modelling techniques.
 
-The project combines data preprocessing, machine learning, deep learning experimentation, and web-based interfaces to demonstrate how historical earthquake records can be used to estimate earthquake magnitude.
+The project combines data preprocessing, machine learning, deep learning, and web-based interfaces to demonstrate how historical earthquake records can be used to estimate earthquake magnitude.
 
 ## 📌 Project Overview
 
