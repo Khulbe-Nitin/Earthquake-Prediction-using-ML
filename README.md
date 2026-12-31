@@ -6,7 +6,7 @@ The project combines data preprocessing, machine learning, deep learning, and we
 
 ## 📌 Project Overview
 
-Earthquakes are natural phenomena that can cause significant damage to infrastructure and human life. Analysing historical seismic data can help researchers understand earthquake patterns and study relationships between seismic parameters.
+Earthquakes are natural phenomena that can cause damage to infrastructure and human life. Analysing historical seismic data can help researchers understand earthquake patterns and study relationships between seismic parameters.
 
 This project aims to build a predictive system that estimates earthquake magnitude using historical earthquake records and selected seismic features.
 
